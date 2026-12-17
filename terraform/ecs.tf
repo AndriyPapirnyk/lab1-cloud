@@ -1,5 +1,10 @@
 resource "aws_ecs_cluster" "main" {
   name = "${var.project}-cluster"
+
+  setting {
+    name  = "containerInsights"
+    value = "enabled"
+  }
 }
 
 resource "aws_cloudwatch_log_group" "app" {
@@ -57,7 +62,10 @@ resource "aws_ecs_task_definition" "app" {
       ]
       environment = [
         { name = "PORT", value = "3000" },
-        { name = "DATABASE_URL", value = local.database_url }
+        { name = "DATABASE_URL", value = local.database_url },
+        { name = "REDIS_URL", value = "redis://${aws_elasticache_cluster.redis.cache_nodes[0].address}:6379" },
+        { name = "CACHE_ENABLED", value = tostring(var.cache_enabled) },
+        { name = "CACHE_TTL_SECONDS", value = "30" }
       ]
       logConfiguration = {
         logDriver = "awslogs"
@@ -94,6 +102,10 @@ resource "aws_ecs_service" "app" {
   deployment_circuit_breaker {
     enable   = true
     rollback = true
+  }
+
+  lifecycle {
+    ignore_changes = [desired_count]
   }
 
   depends_on = [aws_lb_listener.http]

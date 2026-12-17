@@ -13,3 +13,7 @@ output "github_actions_role_arn" {
 output "db_address" {
   value = aws_db_instance.main.address
 }
+
+output "dashboard_url" {
+  value = "https://${var.region}.console.aws.amazon.com/cloudwatch/home?region=${var.region}#dashboards/dashboard/${aws_cloudwatch_dashboard.main.dashboard_name}"
+}

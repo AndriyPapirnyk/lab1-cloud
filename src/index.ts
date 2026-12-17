@@ -1,10 +1,26 @@
 import "dotenv/config";
 import express from "express";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { createClient } from "redis";
 import { PrismaClient } from "../generated/prisma/client.ts";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
+
+const cacheEnabled = process.env.CACHE_ENABLED === "true" && Boolean(process.env.REDIS_URL);
+const cacheTtlSeconds = Number(process.env.CACHE_TTL_SECONDS ?? 30);
+const postsCacheKey = "posts:latest";
+
+const redis = cacheEnabled
+  ? createClient({ url: process.env.REDIS_URL, disableOfflineQueue: true })
+  : null;
+
+if (redis) {
+  redis.on("error", (err) => console.error("redis error:", err.message));
+  redis.connect().catch((err) => console.error("redis connect failed:", err.message));
+}
+
+console.log(`cache ${cacheEnabled ? `enabled, ttl ${cacheTtlSeconds}s` : "disabled"}`);
 
 const app = express();
 app.use(express.json());
@@ -46,12 +62,32 @@ app.get("/authors/:id", async (req, res) => {
 });
 
 app.get("/posts", async (_req, res) => {
+  if (redis?.isReady) {
+    try {
+      const cached = await redis.get(postsCacheKey);
+      if (cached) {
+        res.set("X-Cache", "HIT").type("application/json").send(cached);
+        return;
+      }
+    } catch (err) {
+      console.error("redis get failed:", (err as Error).message);
+    }
+  }
+
   const posts = await prisma.post.findMany({
     orderBy: { createdAt: "desc" },
     take: 50,
     include: { author: { select: { id: true, name: true } } },
   });
-  res.json(posts);
+  const body = JSON.stringify(posts);
+
+  if (redis?.isReady) {
+    redis.setEx(postsCacheKey, cacheTtlSeconds, body).catch((err) => {
+      console.error("redis set failed:", err.message);
+    });
+  }
+
+  res.set("X-Cache", redis ? "MISS" : "BYPASS").type("application/json").send(body);
 });
 
 app.get("/posts/:id", async (req, res) => {
