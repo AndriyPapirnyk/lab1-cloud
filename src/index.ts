@@ -15,7 +15,7 @@ function parseId(value: string): number | null {
 }
 
 app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
+  res.json({ status: "ok", version: "1.1" });
 });
 
 app.post("/authors", async (req, res) => {
