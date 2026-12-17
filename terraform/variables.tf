@@ -17,7 +17,7 @@ variable "image_tag" {
   type = string
 }
 
-variable "github_repo" {
+variable "github_subject" {
   type    = string
-  default = "AndriyPapirnyk/lab1-cloud"
+  default = "AndriyPapirnyk@105712915/lab1-cloud@1491921524"
 }
