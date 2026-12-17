@@ -1,0 +1,14 @@
+.env
+node_modules
+generated
+.git
+.github
+terraform
+loadtest
+docs
+lab3
+*.md
+compose.yaml
+Dockerfile
+.dockerignore
+.gitignore

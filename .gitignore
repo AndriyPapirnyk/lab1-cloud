@@ -1,0 +1,9 @@
+node_modules/
+generated/
+.env
+.DS_Store
+
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
