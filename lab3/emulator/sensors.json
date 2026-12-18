@@ -1,0 +1,29 @@
+[
+  {
+    "sensor_id": "temp-kyiv-01",
+    "sensor_type": "temperature",
+    "unit": "C",
+    "interval_ms": 50,
+    "location": { "lat": 50.4501, "lon": 30.5234 },
+    "base": 21,
+    "spread": 3
+  },
+  {
+    "sensor_id": "hum-kyiv-01",
+    "sensor_type": "humidity",
+    "unit": "%",
+    "interval_ms": 80,
+    "location": { "lat": 50.4547, "lon": 30.5238 },
+    "base": 55,
+    "spread": 10
+  },
+  {
+    "sensor_id": "light-kyiv-01",
+    "sensor_type": "light",
+    "unit": "lux",
+    "interval_ms": 100,
+    "location": { "lat": 50.4482, "lon": 30.5258 },
+    "base": 800,
+    "spread": 400
+  }
+]

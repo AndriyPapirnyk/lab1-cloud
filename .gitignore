@@ -7,3 +7,11 @@ terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/terraform.tfvars
+
+lab3/terraform/.terraform/
+lab3/terraform/*.tfstate
+lab3/terraform/*.tfstate.*
+lab3/terraform/terraform.tfvars
+lab3/terraform/build/
+lab3/functions/node_modules/
+lab3/emulator/.env
